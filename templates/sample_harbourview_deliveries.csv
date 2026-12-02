@@ -1,0 +1,9 @@
+id,material,activity_id,material_group,supplier,supplier_on_time_rate,supplier_deliveries,order_lead_ratio,custom,size,status
+HD1,Rebar for foundations,H03,rebar,Northline Rebar,0.86,14,1.1,0,medium,delivered
+HD2,Structural steel,H08,metalwork,Great Lakes Steel,0.62,9,0.8,1,large,pending
+HD3,Roofing membrane,H11,membrane,Shield Roofing Supply,0.9,20,1.2,0,medium,pending
+HD4,Curtain wall units,H12,windows,ClearSpan Glazing,0.48,6,0.75,1,large,pending
+HD5,Face brick,H13,cladding,Ontario Brick Co,0.8,11,1.0,0,large,pending
+HD6,Rooftop HVAC units,H15,mechanical,AirFlow Equipment,0.7,5,0.9,1,large,pending
+HD7,Elevator equipment,H17,elevator,LiftCo,0.82,4,1.05,1,large,pending
+HD8,Drywall boards,H18,interior,BuildMart,0.92,30,1.2,0,large,pending

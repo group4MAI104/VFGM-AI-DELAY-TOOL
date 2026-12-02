@@ -1,0 +1,5 @@
+id,name,duration_days,predecessors,type,exposure,trade,protection,inspection,status,actual_start,actual_finish
+T01,Mobilization,5,,,,Earthworks,0,0,done,2028-01-03,2028-01-07
+T02,Excavation,10,T01,earthwork,outdoor,Earthworks,0,0,in progress,2028-01-10,
+T03,Footings pour,5,T02,concrete_pour,outdoor,Concrete,1,1,,,
+T04,Project complete,0,T03,milestone,,,0,0,,,

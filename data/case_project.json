@@ -1,0 +1,1153 @@
+{
+ "name": "Riverside Commons",
+ "description": "6-storey, 84-unit residential building, cast-in-place concrete (fictional pilot project)",
+ "start_date": "2027-04-05",
+ "status_day": 140,
+ "status_date": "2027-10-15",
+ "default_forecast": {
+  "rain": 2,
+  "heavy_rain": 0,
+  "heat": 0,
+  "freezing": 0,
+  "wind": 1,
+  "snow": 0
+ },
+ "activities": [
+  {
+   "id": "A01",
+   "name": "Mobilization and site fencing",
+   "phase": "Site preparation",
+   "type": "earthwork",
+   "exposure": "outdoor",
+   "duration": 5,
+   "trade": "Earthworks",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [],
+   "planned_start": 0,
+   "status": "done",
+   "actual_start": 0,
+   "actual_finish": 5
+  },
+  {
+   "id": "A02",
+   "name": "Shoring",
+   "phase": "Site preparation",
+   "type": "earthwork",
+   "exposure": "outdoor",
+   "duration": 8,
+   "trade": "Earthworks",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A01"
+   ],
+   "planned_start": 5,
+   "status": "done",
+   "actual_start": 5,
+   "actual_finish": 13
+  },
+  {
+   "id": "A03",
+   "name": "Excavation",
+   "phase": "Site preparation",
+   "type": "earthwork",
+   "exposure": "outdoor",
+   "duration": 15,
+   "trade": "Earthworks",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A02"
+   ],
+   "planned_start": 13,
+   "status": "done",
+   "actual_start": 13,
+   "actual_finish": 30
+  },
+  {
+   "id": "A04",
+   "name": "Footings",
+   "phase": "Foundations",
+   "type": "concrete_pour",
+   "exposure": "outdoor",
+   "duration": 10,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 1,
+   "preds": [
+    "A03"
+   ],
+   "planned_start": 29,
+   "status": "done",
+   "actual_start": 31,
+   "actual_finish": 40
+  },
+  {
+   "id": "A05",
+   "name": "Foundation walls",
+   "phase": "Foundations",
+   "type": "concrete_pour",
+   "exposure": "outdoor",
+   "duration": 12,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 1,
+   "preds": [
+    "A04"
+   ],
+   "planned_start": 40,
+   "status": "done",
+   "actual_start": 40,
+   "actual_finish": 52
+  },
+  {
+   "id": "A06",
+   "name": "Foundation waterproofing",
+   "phase": "Foundations",
+   "type": "waterproofing",
+   "exposure": "outdoor",
+   "duration": 5,
+   "trade": "Envelope",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A05"
+   ],
+   "planned_start": 52,
+   "status": "done",
+   "actual_start": 52,
+   "actual_finish": 57
+  },
+  {
+   "id": "A07",
+   "name": "Backfill",
+   "phase": "Foundations",
+   "type": "earthwork",
+   "exposure": "outdoor",
+   "duration": 5,
+   "trade": "Earthworks",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A06"
+   ],
+   "planned_start": 57,
+   "status": "done",
+   "actual_start": 57,
+   "actual_finish": 62
+  },
+  {
+   "id": "A08",
+   "name": "Parking slab pour",
+   "phase": "Foundations",
+   "type": "concrete_pour",
+   "exposure": "outdoor",
+   "duration": 5,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 1,
+   "preds": [
+    "A05"
+   ],
+   "planned_start": 53,
+   "status": "done",
+   "actual_start": 53,
+   "actual_finish": 58
+  },
+  {
+   "id": "A09",
+   "name": "Tower crane erection",
+   "phase": "Superstructure",
+   "type": "crane_lift",
+   "exposure": "outdoor",
+   "duration": 3,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A08"
+   ],
+   "planned_start": 58,
+   "status": "done",
+   "actual_start": 58,
+   "actual_finish": 61
+  },
+  {
+   "id": "A10",
+   "name": "Ground floor slab pour",
+   "phase": "Superstructure",
+   "type": "concrete_pour",
+   "exposure": "outdoor",
+   "duration": 5,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 1,
+   "preds": [
+    "A09",
+    "A07"
+   ],
+   "planned_start": 63,
+   "status": "done",
+   "actual_start": 63,
+   "actual_finish": 68
+  },
+  {
+   "id": "A11",
+   "name": "Level 1 columns and formwork",
+   "phase": "Superstructure",
+   "type": "formwork",
+   "exposure": "outdoor",
+   "duration": 8,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A10"
+   ],
+   "planned_start": 68,
+   "status": "done",
+   "actual_start": 68,
+   "actual_finish": 76
+  },
+  {
+   "id": "A12",
+   "name": "Level 1 slab pour",
+   "phase": "Superstructure",
+   "type": "concrete_pour",
+   "exposure": "outdoor",
+   "duration": 3,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 1,
+   "preds": [
+    "A11"
+   ],
+   "planned_start": 77,
+   "status": "done",
+   "actual_start": 77,
+   "actual_finish": 80
+  },
+  {
+   "id": "A13",
+   "name": "Level 2 columns and formwork",
+   "phase": "Superstructure",
+   "type": "formwork",
+   "exposure": "outdoor",
+   "duration": 8,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A12"
+   ],
+   "planned_start": 80,
+   "status": "done",
+   "actual_start": 80,
+   "actual_finish": 89
+  },
+  {
+   "id": "A14",
+   "name": "Level 2 slab pour",
+   "phase": "Superstructure",
+   "type": "concrete_pour",
+   "exposure": "outdoor",
+   "duration": 3,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 1,
+   "preds": [
+    "A13"
+   ],
+   "planned_start": 89,
+   "status": "done",
+   "actual_start": 90,
+   "actual_finish": 92
+  },
+  {
+   "id": "A15",
+   "name": "Level 3 columns and formwork",
+   "phase": "Superstructure",
+   "type": "formwork",
+   "exposure": "outdoor",
+   "duration": 8,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A14"
+   ],
+   "planned_start": 92,
+   "status": "done",
+   "actual_start": 92,
+   "actual_finish": 100
+  },
+  {
+   "id": "A16",
+   "name": "Level 3 slab pour",
+   "phase": "Superstructure",
+   "type": "concrete_pour",
+   "exposure": "outdoor",
+   "duration": 3,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 1,
+   "preds": [
+    "A15"
+   ],
+   "planned_start": 101,
+   "status": "done",
+   "actual_start": 101,
+   "actual_finish": 104
+  },
+  {
+   "id": "A17",
+   "name": "Level 4 columns and formwork",
+   "phase": "Superstructure",
+   "type": "formwork",
+   "exposure": "outdoor",
+   "duration": 8,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A16"
+   ],
+   "planned_start": 104,
+   "status": "done",
+   "actual_start": 104,
+   "actual_finish": 112
+  },
+  {
+   "id": "A18",
+   "name": "Level 4 slab pour",
+   "phase": "Superstructure",
+   "type": "concrete_pour",
+   "exposure": "outdoor",
+   "duration": 3,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 1,
+   "preds": [
+    "A17"
+   ],
+   "planned_start": 113,
+   "status": "done",
+   "actual_start": 113,
+   "actual_finish": 116
+  },
+  {
+   "id": "A19",
+   "name": "Level 5 columns and formwork",
+   "phase": "Superstructure",
+   "type": "formwork",
+   "exposure": "outdoor",
+   "duration": 8,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A18"
+   ],
+   "planned_start": 116,
+   "status": "done",
+   "actual_start": 116,
+   "actual_finish": 125
+  },
+  {
+   "id": "A20",
+   "name": "Level 5 slab pour",
+   "phase": "Superstructure",
+   "type": "concrete_pour",
+   "exposure": "outdoor",
+   "duration": 3,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 1,
+   "preds": [
+    "A19"
+   ],
+   "planned_start": 125,
+   "status": "done",
+   "actual_start": 126,
+   "actual_finish": 128
+  },
+  {
+   "id": "A21",
+   "name": "Level 6 columns and formwork",
+   "phase": "Superstructure",
+   "type": "formwork",
+   "exposure": "outdoor",
+   "duration": 8,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A20"
+   ],
+   "planned_start": 128,
+   "status": "done",
+   "actual_start": 128,
+   "actual_finish": 136
+  },
+  {
+   "id": "A22",
+   "name": "Level 6 slab pour",
+   "phase": "Superstructure",
+   "type": "concrete_pour",
+   "exposure": "outdoor",
+   "duration": 3,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 1,
+   "preds": [
+    "A21"
+   ],
+   "planned_start": 137,
+   "status": "done",
+   "actual_start": 137,
+   "actual_finish": 140
+  },
+  {
+   "id": "A23",
+   "name": "Roof slab pour",
+   "phase": "Superstructure",
+   "type": "concrete_pour",
+   "exposure": "outdoor",
+   "duration": 5,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 1,
+   "preds": [
+    "A22"
+   ],
+   "planned_start": 141,
+   "status": "not started"
+  },
+  {
+   "id": "M1",
+   "name": "Structure topped out",
+   "phase": "Milestones",
+   "type": "milestone",
+   "exposure": "indoor",
+   "duration": 0,
+   "trade": "",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A23"
+   ],
+   "planned_start": 146,
+   "status": "not started"
+  },
+  {
+   "id": "A24",
+   "name": "Windows levels 1-3",
+   "phase": "Building envelope",
+   "type": "windows",
+   "exposure": "partial",
+   "duration": 20,
+   "trade": "Envelope",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A22"
+   ],
+   "planned_start": 140,
+   "status": "not started"
+  },
+  {
+   "id": "A25",
+   "name": "Windows levels 4-6",
+   "phase": "Building envelope",
+   "type": "windows",
+   "exposure": "partial",
+   "duration": 20,
+   "trade": "Envelope",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A24",
+    "A22"
+   ],
+   "planned_start": 160,
+   "status": "not started"
+  },
+  {
+   "id": "A26",
+   "name": "Cladding levels 1-3",
+   "phase": "Building envelope",
+   "type": "cladding",
+   "exposure": "outdoor",
+   "duration": 20,
+   "trade": "Envelope",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A24"
+   ],
+   "planned_start": 160,
+   "status": "not started"
+  },
+  {
+   "id": "A27",
+   "name": "Cladding levels 4-6",
+   "phase": "Building envelope",
+   "type": "cladding",
+   "exposure": "outdoor",
+   "duration": 20,
+   "trade": "Envelope",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A26",
+    "A25"
+   ],
+   "planned_start": 180,
+   "status": "not started"
+  },
+  {
+   "id": "A28",
+   "name": "Roofing",
+   "phase": "Building envelope",
+   "type": "roofing",
+   "exposure": "outdoor",
+   "duration": 15,
+   "trade": "Envelope",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A23"
+   ],
+   "planned_start": 146,
+   "status": "not started"
+  },
+  {
+   "id": "A29",
+   "name": "Balcony railings",
+   "phase": "Building envelope",
+   "type": "cladding",
+   "exposure": "outdoor",
+   "duration": 10,
+   "trade": "Envelope",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A27"
+   ],
+   "planned_start": 200,
+   "status": "not started"
+  },
+  {
+   "id": "M2",
+   "name": "Building enclosed",
+   "phase": "Milestones",
+   "type": "milestone",
+   "exposure": "indoor",
+   "duration": 0,
+   "trade": "",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A25",
+    "A27",
+    "A28"
+   ],
+   "planned_start": 200,
+   "status": "not started"
+  },
+  {
+   "id": "A30",
+   "name": "Tower crane dismantling",
+   "phase": "Building envelope",
+   "type": "crane_lift",
+   "exposure": "outdoor",
+   "duration": 3,
+   "trade": "Concrete",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A28",
+    "A31"
+   ],
+   "planned_start": 166,
+   "status": "not started"
+  },
+  {
+   "id": "A31",
+   "name": "Rooftop mechanical units",
+   "phase": "MEP",
+   "type": "crane_lift",
+   "exposure": "outdoor",
+   "duration": 5,
+   "trade": "MEP",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A28"
+   ],
+   "planned_start": 161,
+   "status": "not started"
+  },
+  {
+   "id": "A32",
+   "name": "MEP rough-in levels P1-2",
+   "phase": "MEP",
+   "type": "mep",
+   "exposure": "indoor",
+   "duration": 30,
+   "trade": "MEP",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A14"
+   ],
+   "planned_start": 92,
+   "status": "done",
+   "actual_start": 92,
+   "actual_finish": 122
+  },
+  {
+   "id": "A33",
+   "name": "MEP rough-in levels 3-4",
+   "phase": "MEP",
+   "type": "mep",
+   "exposure": "indoor",
+   "duration": 30,
+   "trade": "MEP",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A32",
+    "A18"
+   ],
+   "planned_start": 122,
+   "status": "in progress",
+   "actual_start": 122
+  },
+  {
+   "id": "A34",
+   "name": "MEP rough-in levels 5-6",
+   "phase": "MEP",
+   "type": "mep",
+   "exposure": "indoor",
+   "duration": 30,
+   "trade": "MEP",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A33",
+    "A23"
+   ],
+   "planned_start": 152,
+   "status": "not started"
+  },
+  {
+   "id": "A35",
+   "name": "Electrical switchgear installation",
+   "phase": "MEP",
+   "type": "mep",
+   "exposure": "indoor",
+   "duration": 10,
+   "trade": "MEP",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A32"
+   ],
+   "planned_start": 122,
+   "status": "done",
+   "actual_start": 122,
+   "actual_finish": 132
+  },
+  {
+   "id": "A36",
+   "name": "Elevator installation",
+   "phase": "MEP",
+   "type": "mep",
+   "exposure": "indoor",
+   "duration": 25,
+   "trade": "MEP",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A23"
+   ],
+   "planned_start": 146,
+   "status": "not started"
+  },
+  {
+   "id": "A37",
+   "name": "Drywall levels 1-3",
+   "phase": "Interior finishes",
+   "type": "interior",
+   "exposure": "indoor",
+   "duration": 25,
+   "trade": "Finishes",
+   "protection": 0,
+   "inspection": 1,
+   "preds": [
+    "A33",
+    "A24"
+   ],
+   "planned_start": 161,
+   "status": "not started"
+  },
+  {
+   "id": "A38",
+   "name": "Drywall levels 4-6",
+   "phase": "Interior finishes",
+   "type": "interior",
+   "exposure": "indoor",
+   "duration": 15,
+   "trade": "Finishes",
+   "protection": 0,
+   "inspection": 1,
+   "preds": [
+    "A37",
+    "A34",
+    "M2"
+   ],
+   "planned_start": 201,
+   "status": "not started"
+  },
+  {
+   "id": "A39",
+   "name": "Flooring",
+   "phase": "Interior finishes",
+   "type": "interior",
+   "exposure": "indoor",
+   "duration": 12,
+   "trade": "Finishes",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A38"
+   ],
+   "planned_start": 216,
+   "status": "not started"
+  },
+  {
+   "id": "A40",
+   "name": "Kitchens and millwork",
+   "phase": "Interior finishes",
+   "type": "interior",
+   "exposure": "indoor",
+   "duration": 12,
+   "trade": "Finishes",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A38"
+   ],
+   "planned_start": 216,
+   "status": "not started"
+  },
+  {
+   "id": "A41",
+   "name": "Painting and finishes",
+   "phase": "Interior finishes",
+   "type": "interior",
+   "exposure": "indoor",
+   "duration": 12,
+   "trade": "Finishes",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A39",
+    "A40"
+   ],
+   "planned_start": 228,
+   "status": "not started"
+  },
+  {
+   "id": "A42",
+   "name": "Landscaping and paving",
+   "phase": "Site works and handover",
+   "type": "site_works",
+   "exposure": "outdoor",
+   "duration": 15,
+   "trade": "Earthworks",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A30",
+    "A29"
+   ],
+   "planned_start": 210,
+   "status": "not started"
+  },
+  {
+   "id": "A43",
+   "name": "Commissioning and testing",
+   "phase": "Site works and handover",
+   "type": "commissioning",
+   "exposure": "indoor",
+   "duration": 9,
+   "trade": "MEP",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A41",
+    "A35",
+    "A36",
+    "A31"
+   ],
+   "planned_start": 240,
+   "status": "not started"
+  },
+  {
+   "id": "A44",
+   "name": "Occupancy inspection and handover",
+   "phase": "Site works and handover",
+   "type": "commissioning",
+   "exposure": "indoor",
+   "duration": 5,
+   "trade": "Finishes",
+   "protection": 0,
+   "inspection": 1,
+   "preds": [
+    "A43",
+    "A42"
+   ],
+   "planned_start": 250,
+   "status": "not started"
+  },
+  {
+   "id": "B1",
+   "name": "Schedule contingency",
+   "phase": "Site works and handover",
+   "type": "buffer",
+   "exposure": "indoor",
+   "duration": 25,
+   "trade": "",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "A44"
+   ],
+   "planned_start": 255,
+   "status": "not started"
+  },
+  {
+   "id": "M3",
+   "name": "Substantial completion",
+   "phase": "Milestones",
+   "type": "milestone",
+   "exposure": "indoor",
+   "duration": 0,
+   "trade": "",
+   "protection": 0,
+   "inspection": 0,
+   "preds": [
+    "B1"
+   ],
+   "planned_start": 280,
+   "status": "not started"
+  }
+ ],
+ "deliveries": [
+  {
+   "id": "D01",
+   "material": "Rebar (foundations)",
+   "group": "rebar",
+   "activity": "A04",
+   "custom": 0,
+   "size": "medium",
+   "supplier": "REBAR-4",
+   "typical_lead_days": 15,
+   "order_lead_ratio": 1.13,
+   "supplier_on_time_rate": 0.85,
+   "supplier_history": 134,
+   "promised_day": 24,
+   "status": "delivered",
+   "arrival_day": 24
+  },
+  {
+   "id": "D02",
+   "material": "Foundation waterproofing membrane",
+   "group": "membrane",
+   "activity": "A06",
+   "custom": 0,
+   "size": "small",
+   "supplier": "MEMBRANE-4",
+   "typical_lead_days": 10,
+   "order_lead_ratio": 0.91,
+   "supplier_on_time_rate": 0.9841,
+   "supplier_history": 86,
+   "promised_day": 47,
+   "status": "delivered",
+   "arrival_day": 47
+  },
+  {
+   "id": "D03",
+   "material": "Tower crane",
+   "group": "equipment",
+   "activity": "A09",
+   "custom": 0,
+   "size": "large",
+   "supplier": "EQUIPMENT-5",
+   "typical_lead_days": 30,
+   "order_lead_ratio": 1.19,
+   "supplier_on_time_rate": 0.8557,
+   "supplier_history": 77,
+   "promised_day": 53,
+   "status": "delivered",
+   "arrival_day": 55
+  },
+  {
+   "id": "D04",
+   "material": "Formwork system",
+   "group": "equipment",
+   "activity": "A11",
+   "custom": 0,
+   "size": "large",
+   "supplier": "EQUIPMENT-5",
+   "typical_lead_days": 20,
+   "order_lead_ratio": 0.98,
+   "supplier_on_time_rate": 0.8557,
+   "supplier_history": 77,
+   "promised_day": 63,
+   "status": "delivered",
+   "arrival_day": 63
+  },
+  {
+   "id": "D05",
+   "material": "Rebar (levels 1-3)",
+   "group": "rebar",
+   "activity": "A13",
+   "custom": 0,
+   "size": "medium",
+   "supplier": "REBAR-5",
+   "typical_lead_days": 15,
+   "order_lead_ratio": 1.16,
+   "supplier_on_time_rate": 0.8667,
+   "supplier_history": 121,
+   "promised_day": 75,
+   "status": "delivered",
+   "arrival_day": 75
+  },
+  {
+   "id": "D06",
+   "material": "Rebar (levels 4-6)",
+   "group": "rebar",
+   "activity": "A17",
+   "custom": 0,
+   "size": "medium",
+   "supplier": "REBAR-5",
+   "typical_lead_days": 15,
+   "order_lead_ratio": 1.05,
+   "supplier_on_time_rate": 0.8667,
+   "supplier_history": 121,
+   "promised_day": 99,
+   "status": "delivered",
+   "arrival_day": 99
+  },
+  {
+   "id": "D07",
+   "material": "Windows levels 1-3",
+   "group": "windows",
+   "activity": "A24",
+   "custom": 1,
+   "size": "large",
+   "supplier": "WINDOWS-5",
+   "typical_lead_days": 60,
+   "order_lead_ratio": 1.06,
+   "supplier_on_time_rate": 0.65,
+   "supplier_history": 82,
+   "promised_day": 135,
+   "status": "delivered",
+   "arrival_day": 135
+  },
+  {
+   "id": "D08",
+   "material": "Windows levels 4-6",
+   "group": "windows",
+   "activity": "A25",
+   "custom": 1,
+   "size": "large",
+   "supplier": "WINDOWS-2",
+   "typical_lead_days": 60,
+   "order_lead_ratio": 0.72,
+   "supplier_on_time_rate": 0.4424,
+   "supplier_history": 83,
+   "promised_day": 155,
+   "status": "pending"
+  },
+  {
+   "id": "D09",
+   "material": "Cladding panels levels 1-3",
+   "group": "cladding",
+   "activity": "A26",
+   "custom": 1,
+   "size": "large",
+   "supplier": "CLADDING-1",
+   "typical_lead_days": 50,
+   "order_lead_ratio": 1.15,
+   "supplier_on_time_rate": 0.5253,
+   "supplier_history": 81,
+   "promised_day": 155,
+   "status": "pending"
+  },
+  {
+   "id": "D10",
+   "material": "Cladding panels levels 4-6",
+   "group": "cladding",
+   "activity": "A27",
+   "custom": 1,
+   "size": "large",
+   "supplier": "CLADDING-1",
+   "typical_lead_days": 50,
+   "order_lead_ratio": 0.85,
+   "supplier_on_time_rate": 0.5253,
+   "supplier_history": 81,
+   "promised_day": 175,
+   "status": "pending"
+  },
+  {
+   "id": "D11",
+   "material": "Roofing membrane",
+   "group": "membrane",
+   "activity": "A28",
+   "custom": 0,
+   "size": "medium",
+   "supplier": "MEMBRANE-4",
+   "typical_lead_days": 15,
+   "order_lead_ratio": 1.1,
+   "supplier_on_time_rate": 0.9841,
+   "supplier_history": 86,
+   "promised_day": 141,
+   "status": "pending"
+  },
+  {
+   "id": "D12",
+   "material": "Balcony railings",
+   "group": "metalwork",
+   "activity": "A29",
+   "custom": 1,
+   "size": "medium",
+   "supplier": "METALWORK-4",
+   "typical_lead_days": 35,
+   "order_lead_ratio": 1.23,
+   "supplier_on_time_rate": 0.9682,
+   "supplier_history": 42,
+   "promised_day": 195,
+   "status": "pending"
+  },
+  {
+   "id": "D13",
+   "material": "Rooftop mechanical units",
+   "group": "mechanical",
+   "activity": "A31",
+   "custom": 1,
+   "size": "large",
+   "supplier": "MECHANICAL-3",
+   "typical_lead_days": 70,
+   "order_lead_ratio": 1.19,
+   "supplier_on_time_rate": 0.754,
+   "supplier_history": 85,
+   "promised_day": 156,
+   "status": "pending"
+  },
+  {
+   "id": "D14",
+   "material": "Ductwork",
+   "group": "mechanical",
+   "activity": "A32",
+   "custom": 0,
+   "size": "medium",
+   "supplier": "MECHANICAL-4",
+   "typical_lead_days": 20,
+   "order_lead_ratio": 1.07,
+   "supplier_on_time_rate": 0.6549,
+   "supplier_history": 89,
+   "promised_day": 87,
+   "status": "delivered",
+   "arrival_day": 87
+  },
+  {
+   "id": "D15",
+   "material": "Electrical switchgear",
+   "group": "electrical",
+   "activity": "A35",
+   "custom": 1,
+   "size": "medium",
+   "supplier": "ELECTRICAL-2",
+   "typical_lead_days": 80,
+   "order_lead_ratio": 1.23,
+   "supplier_on_time_rate": 0.7362,
+   "supplier_history": 45,
+   "promised_day": 117,
+   "status": "delivered",
+   "arrival_day": 117
+  },
+  {
+   "id": "D16",
+   "material": "Elevator equipment",
+   "group": "elevator",
+   "activity": "A36",
+   "custom": 1,
+   "size": "large",
+   "supplier": "ELEVATOR-3",
+   "typical_lead_days": 90,
+   "order_lead_ratio": 1.05,
+   "supplier_on_time_rate": 0.615,
+   "supplier_history": 38,
+   "promised_day": 141,
+   "status": "pending"
+  },
+  {
+   "id": "D17",
+   "material": "Drywall boards",
+   "group": "interior",
+   "activity": "A37",
+   "custom": 0,
+   "size": "large",
+   "supplier": "INTERIOR-2",
+   "typical_lead_days": 10,
+   "order_lead_ratio": 1.25,
+   "supplier_on_time_rate": 0.9197,
+   "supplier_history": 115,
+   "promised_day": 156,
+   "status": "pending"
+  },
+  {
+   "id": "D18",
+   "material": "Kitchen cabinets",
+   "group": "interior",
+   "activity": "A40",
+   "custom": 1,
+   "size": "large",
+   "supplier": "INTERIOR-2",
+   "typical_lead_days": 40,
+   "order_lead_ratio": 0.94,
+   "supplier_on_time_rate": 0.9197,
+   "supplier_history": 115,
+   "promised_day": 211,
+   "status": "pending"
+  },
+  {
+   "id": "D19",
+   "material": "Flooring",
+   "group": "interior",
+   "activity": "A39",
+   "custom": 0,
+   "size": "medium",
+   "supplier": "INTERIOR-2",
+   "typical_lead_days": 25,
+   "order_lead_ratio": 1.17,
+   "supplier_on_time_rate": 0.9197,
+   "supplier_history": 115,
+   "promised_day": 211,
+   "status": "pending"
+  }
+ ],
+ "weather_so_far": {
+  "rain": 39,
+  "heavy_rain": 11,
+  "heat": 13,
+  "freezing": 3,
+  "wind": 13,
+  "snow": 0
+ }
+}

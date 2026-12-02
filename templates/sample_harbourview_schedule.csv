@@ -1,0 +1,26 @@
+id,name,duration_days,predecessors,trade,protection,inspection,status
+H01,Mobilization and site fencing,5,,Earthworks,0,0,done
+H02,Excavation,12,H01,Earthworks,0,0,done
+H03,Footings pour,8,H02,Concrete,1,1,done
+H04,Foundation walls pour,10,H03,Concrete,1,1,done
+H05,Foundation waterproofing,5,H04,Envelope,0,0,done
+H06,Backfill,5,H05,Earthworks,0,0,done
+H07,Ground floor slab pour,5,H06,Concrete,1,1,done
+H08,Steel erection,20,H07,Concrete,0,0,in progress
+H09,Level 2 deck slab pour,4,H08,Concrete,0,1,
+H10,Level 3 deck slab pour,4,H09,Concrete,0,1,
+H11,Roof deck and roofing,12,H10,Envelope,0,0,
+H12,Curtain wall glazing,30,H09,Envelope,0,0,
+H13,Brick cladding,25,H10,Envelope,0,0,
+H14,Building enclosed,0,H11;H12;H13,,0,0,
+H15,Rooftop HVAC units crane lift,3,H11,MEP,0,0,
+H16,MEP rough-in,35,H09,MEP,0,0,
+H17,Elevator installation,20,H10,MEP,0,0,
+H18,Drywall and ceilings,25,H14;H16,Finishes,0,1,
+H19,Flooring and doors,15,H18,Finishes,0,0,
+H20,Painting and finishes,12,H19,Finishes,0,0,
+H21,Parking lot paving and landscaping,10,H14,Earthworks,0,0,
+H22,Commissioning and testing,10,H20;H15;H17,MEP,0,0,
+H23,Occupancy inspection and handover,5,H22;H21,Finishes,0,1,
+H24,Schedule contingency,15,H23,,0,0,
+H25,Substantial completion,0,H24,,0,0,

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VFGM AI Delay Forecast</title>
+<style>
+  :root {
+    --page: #f6f7f9; --surface: #ffffff; --ink: #191919; --ink-2: #5f6368; --ink-3: #8a8f98;
+    --line: #e7e7e7; --line-2: #d5d8dd; --accent: #257de0; --accent-soft: #e8f1fc;
+    --planned: #c9ced6; --done: #9db8d9; --low: #257de0;
+    --good: #0aac23; --good-ink: #006c10; --warning: #fbb315; --warning-ink: #8a5a00;
+    --critical: #dc3c3d; --critical-ink: #b3261e; --radius: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink); background: var(--page); font-size: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  header.top { background: #0f2b46; color: #fff; padding: 10px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header.top .brand { font-weight: 650; letter-spacing: .2px; }
+  header.top .brand small { font-weight: 400; opacity: .75; margin-left: 8px; }
+  header.top .spacer { flex: 1; }
+  header.top select, header.top button { font: inherit; border-radius: 7px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; padding: 6px 10px; cursor: pointer; }
+  header.top select option { color: #000; }
+  header.top button:hover { background: rgba(255,255,255,.2); }
+  main { max-width: 1360px; margin: 0 auto; padding: 18px 24px 40px; }
+  .title-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .title-row h1 { font-size: 22px; margin: 0; font-weight: 650; }
+  .title-row .sub { color: var(--ink-2); }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #eef0f3; color: var(--ink-2); }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .kpi .label { color: var(--ink-2); font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+  .kpi .value { font-size: 24px; font-weight: 650; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .kpi .note { color: var(--ink-2); font-size: 13px; }
+  .delta-bad { color: var(--critical-ink); font-weight: 600; }
+  .delta-good { color: var(--good-ink); font-weight: 600; }
+  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+  .panel h2, .card h2 { font-size: 15px; margin: 0 0 4px; font-weight: 650; }
+  .card .hint, .panel .hint { color: var(--ink-2); font-size: 12.5px; margin: 0 0 10px; line-height: 1.4; }
+  .panel { position: sticky; top: 12px; }
+  .panel section { padding: 12px 0; border-top: 1px solid var(--line); }
+  .panel section:first-of-type { border-top: 0; padding-top: 4px; }
+  .slider { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; margin: 8px 0; }
+  .slider label { font-size: 13px; }
+  .slider output { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px; min-width: 64px; text-align: right; }
+  .slider input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  button.chip, button.btn { font: inherit; font-size: 12.5px; border: 1px solid var(--line-2); background: #fff; border-radius: 99px; padding: 4px 10px; cursor: pointer; color: var(--ink); }
+  button.chip:hover, button.btn:hover { border-color: var(--accent); color: var(--accent); }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; border-radius: 8px; padding: 7px 14px; }
+  button.btn.primary:hover { filter: brightness(1.08); color: #fff; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .stack > * + * { margin-top: 16px; }
+  .gantt-tools { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); margin-bottom: 6px; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .sw { width: 14px; height: 8px; border-radius: 2px; display: inline-block; }
+  .gantt-wrap { overflow-x: auto; }
+  svg text { font-family: inherit; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--ink-2); font-weight: 600; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+  td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill.high, .pill.late { background: #fdecec; color: var(--critical-ink); }
+  .pill.watch { background: #fff6e0; color: var(--warning-ink); }
+  .pill.low, .pill.ontime { background: #e8f6ea; color: var(--good-ink); }
+  .pill.delivered, .pill.done { background: #eef0f3; color: var(--ink-2); }
+  .reasons { color: var(--ink-2); font-size: 12.5px; }
+  .probbar { display: inline-block; width: 60px; height: 6px; background: #eef0f3; border-radius: 3px; vertical-align: middle; margin-right: 6px; overflow: hidden; }
+  .probbar i { display: block; height: 100%; border-radius: 3px; }
+  select.mini, input.mini { font: inherit; font-size: 12.5px; padding: 3px 6px; border: 1px solid var(--line-2); border-radius: 6px; background: #fff; }
+  .tip { position: fixed; pointer-events: none; background: #191919; color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; line-height: 1.45; max-width: 320px; z-index: 50; opacity: 0; transition: opacity .08s; }
+  .tip b { font-weight: 650; }
+  .assistant textarea { width: 100%; min-height: 54px; font: inherit; padding: 8px; border: 1px solid var(--line-2); border-radius: 8px; resize: vertical; }
+  .assistant .actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .assistant .out { white-space: pre-wrap; background: #fafbfc; border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-height: 80px; font-size: 13.5px; line-height: 1.5; }
+  .assistant .status { font-size: 12px; color: var(--ink-2); }
+  .metrics td:first-child { color: var(--ink); }
+  dialog { border: 0; border-radius: 14px; padding: 0; width: min(640px, 94vw); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(15,43,70,.45); }
+  dialog .body { padding: 20px 22px; }
+  dialog h2 { margin: 0 0 6px; font-size: 18px; }
+  dialog label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+  dialog input[type=text], dialog input[type=date] { width: 100%; font: inherit; padding: 7px 9px; border: 1px solid var(--line-2); border-radius: 8px; }
+  dialog .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  dialog .foot { display: flex; gap: 8px; justify-content: flex-end; padding: 14px 22px; background: #f6f7f9; border-radius: 0 0 14px 14px; }
+  dialog .err { color: var(--critical-ink); font-size: 13px; white-space: pre-wrap; }
+  dialog .warn { color: var(--warning-ink); font-size: 12.5px; white-space: pre-wrap; }
+  a { color: var(--accent); }
+  .muted { color: var(--ink-3); }
+  footer { color: var(--ink-3); font-size: 12px; margin-top: 24px; text-align: center; }
+  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, 1fr); } .layout { grid-template-columns: 1fr; } .panel { position: static; } .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">VFGM Construction Group <small>AI delay forecast · weather &amp; deliveries</small></div>
+  <div class="spacer"></div>
+  <select id="projectSelect" aria-label="Project"></select>
+  <button id="addProject">+ Add project</button>
+  <button id="exportCsv">Export CSV</button>
+  <button id="resetScenario">Reset scenario</button>
+</header>
+
+<main>
+  <div class="title-row">
+    <h1 id="projName">–</h1>
+    <span class="sub" id="projDesc"></span>
+    <span class="badge" id="statusBadge"></span>
+    <span class="badge">Synthetic data · fictional company</span>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="layout">
+    <aside class="card panel" id="panel">
+      <section>
+        <h2>Next two weeks</h2>
+        <p class="hint">Working days with each condition in the 10-day forecast. Days after that use the typical weather for the month.</p>
+        <div id="weatherSliders"></div>
+        <div class="presets">
+          <button class="chip" data-preset="dry">Mostly dry</button>
+          <button class="chip" data-preset="wet">Wet fortnight</button>
+          <button class="chip" data-preset="storm">Early winter storm</button>
+          <button class="chip" data-preset="default">Forecast</button>
+        </div>
+      </section>
+      <section>
+        <h2>Subcontractor performance</h2>
+        <p class="hint">How fast each trade works compared with the plan (simulated input).</p>
+        <div id="tradeSliders"></div>
+      </section>
+      <section>
+        <h2>Inspections</h2>
+        <div class="slider"><label for="inspWait">Wait for each inspection</label><output id="inspOut"></output>
+          <input type="range" id="inspWait" min="0" max="10" step="1"></div>
+      </section>
+      <section>
+        <h2>Deliveries</h2>
+        <p class="hint">Change a delivery in the table below: keep the model's prediction, confirm it on time, or enter a delay the supplier announced.</p>
+        <div id="delivSummary" class="hint"></div>
+      </section>
+    </aside>
+
+    <div class="stack">
+      <div class="card">
+        <h2>Schedule: plan vs forecast</h2>
+        <div class="gantt-tools">
+          <div class="legend">
+            <span><i class="sw" style="background:var(--planned);height:4px"></i>Plan</span>
+            <span><i class="sw" style="background:var(--done)"></i>Done</span>
+            <span><i class="sw" style="background:var(--low)"></i>Forecast · low risk</span>
+            <span><i class="sw" style="background:var(--warning)"></i>Watch</span>
+            <span><i class="sw" style="background:var(--critical)"></i>High</span>
+            <span><i class="sw" style="background:#fff;border:1.5px solid #191919"></i>Critical path</span>
+          </div>
+          <label style="margin-left:auto"><input type="checkbox" id="hideDone"> Hide finished work</label>
+        </div>
+        <div class="gantt-wrap"><svg id="gantt" role="img" aria-label="Gantt chart of planned and forecast dates"></svg></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>When will we finish?</h2>
+          <p class="hint" id="rangeHint">500 simulated runs using each model's typical error.</p>
+          <svg id="rangeChart" role="img" aria-label="Distribution of simulated completion dates"></svg>
+        </div>
+        <div class="card">
+          <h2>Weather risk for the next work</h2>
+          <p class="hint">Chance each upcoming outdoor or exposed activity loses more than 3 working days to weather.</p>
+          <svg id="riskChart" role="img" aria-label="Slip probability for upcoming activities"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Activities at risk</h2>
+        <p class="hint">High = 50%+ chance of losing more than 3 days to weather; Watch = 25–50%. Tick protection (tarps, heating, windbreaks) to test a response.</p>
+        <table id="riskTable"></table>
+      </div>
+
+      <div class="card">
+        <h2>Material deliveries</h2>
+        <p class="hint">Late = 50%+ chance of arriving 5 or more working days after the promised date; the forecast then adds the typical delay for that material. Watch = 25–50% (shown, does not move the dates).</p>
+        <table id="delivTable"></table>
+      </div>
+
+      <div class="card assistant">
+        <h2>GPT assistant</h2>
+        <p class="hint">Explains the forecast and drafts text from the numbers on this page. In this demo the answers are simulated; connecting a GPT model is planned for a future version.</p>
+        <div class="actions">
+          <button class="chip" data-task="explain">Explain the biggest risk</button>
+          <button class="chip" data-task="report">Draft the weekly risk report</button>
+          <button class="chip" data-task="supplier">Draft an email to the latest supplier</button>
+        </div>
+        <textarea id="askBox" placeholder="Or ask a question about this forecast, e.g. What happens if the windows arrive two weeks late?"></textarea>
+        <div class="actions"><button class="btn primary" id="askBtn">Ask</button><span class="status" id="aiStatus"></span></div>
+        <div class="out" id="aiOut"><span class="muted">The answer appears here.</span></div>
+      </div>
+
+      <div class="card">
+        <h2>How the models work</h2>
+        <p class="hint">Trained on 200 past projects (synthetic), tested on 40 projects the models never saw.</p>
+        <div id="modelInfo"></div>
+      </div>
+    </div>
+  </div>
+  <footer>MAI 104 · Group 4 · VFGM Construction Group and all data are fictional. Predictions run in your browser from exported models.</footer>
+</main>
+
+<div class="tip" id="tip"></div>
+
+<dialog id="uploadDlg">
+  <form method="dialog" id="uploadForm">
+    <div class="body">
+      <h2>Add a construction project</h2>
+      <p class="hint" style="margin:0">Upload the schedule as a CSV file (export it from your scheduling tool or fill in the template). One row per activity: id, name, duration in working days, predecessors. Activity types are guessed from the names if missing.</p>
+      <div class="row">
+        <div><label for="upName">Project name</label><input type="text" id="upName" required></div>
+        <div><label for="upDesc">Description (optional)</label><input type="text" id="upDesc"></div>
+      </div>
+      <div class="row">
+        <div><label for="upStart">Start date</label><input type="date" id="upStart" required></div>
+        <div><label for="upStatus">Status date (today)</label><input type="date" id="upStatus" required></div>
+      </div>
+      <label for="upSchedule">Schedule CSV</label><input type="file" id="upSchedule" accept=".csv,text/csv">
+      <label for="upDeliveries">Deliveries CSV (optional)</label><input type="file" id="upDeliveries" accept=".csv,text/csv">
+      <p class="hint" style="margin-top:12px">Templates: <a href="#" data-dl="schedule_template">schedule</a> · <a href="#" data-dl="deliveries_template">deliveries</a>.
+        No file at hand? <a href="#" id="loadSample">Load the sample project (Harbourview Offices)</a>.</p>
+      <div class="err" id="upErr"></div>
+      <div class="warn" id="upWarn"></div>
+    </div>
+    <div class="foot">
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" id="upGo" value="default">Add project</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="engine.js"></script>
+<script src="dashboard_data.js"></script>
+<script>
+"use strict";
+const D = window.DASHBOARD_DATA;
+Engine.init(D.meta);
+const M = D.models, META = D.meta;
+const COND_LABEL = { rain: "Rain days", heavy_rain: "Heavy rain days", heat: "Heat days (30°C+)", freezing: "Freezing days", wind: "High wind days", snow: "Snow days" };
+const PRESETS = {
+  dry: { rain: 1, heavy_rain: 0, heat: 0, freezing: 0, wind: 1, snow: 0 },
+  wet: { rain: 5, heavy_rain: 1, heat: 0, freezing: 2, wind: 2, snow: 0 },
+  storm: { rain: 8, heavy_rain: 3, heat: 0, freezing: 4, wind: 4, snow: 1 },
+};
+const STORE = "vfgm_projects_v1";
+let projects = D.projects.slice();
+try { const saved = JSON.parse(localStorage.getItem(STORE) || "[]"); projects = projects.concat(saved); } catch (e) {}
+let current = 0, scenario = null, last = null;
+
+// ---------------------------------------------------------------- formatting
+const fmtDate = d => d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+const fmtShort = d => d.toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+const P = () => projects[current];
+const startDate = () => Engine.parseDate(P().start_date);
+const dayDate = d => Engine.wdToDate(startDate(), d);
+const finishDate = f => dayDate(Math.max(f - 1, 0));          // a finish day is the end of the previous working day
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pct = p => p === null || p === undefined ? "–" : Math.round(p * 100) + "%";
+const RISK_COLOR = { high: "var(--critical)", watch: "var(--warning)", low: "var(--low)", done: "var(--done)" };
+const RISK_LABEL = { high: "High", watch: "Watch", low: "Low", late: "Late", "on time": "On time", delivered: "Delivered" };
+
+function newScenario() {
+  const p = P();
+  const trades = {};
+  for (const a of p.activities) if (a.trade && a.type !== "milestone" && a.type !== "buffer") trades[a.trade] = 1.0;
+  return { forecast: Object.assign({}, p.default_forecast), performance: trades, inspection_wait: META.constants.inspection_wait,
+           protection: {}, delivery_override: {} };
+}
+
+// ---------------------------------------------------------------- controls
+function buildControls() {
+  const ws = document.getElementById("weatherSliders");
+  ws.innerHTML = META.conditions.map(c => `
+    <div class="slider"><label for="w_${c}">${COND_LABEL[c]}</label><output id="o_${c}"></output>
+      <input type="range" id="w_${c}" data-cond="${c}" min="0" max="10" step="1"></div>`).join("");
+  ws.querySelectorAll("input").forEach(el => el.addEventListener("input", () => {
+    scenario.forecast[el.dataset.cond] = +el.value;
+    if (el.dataset.cond === "rain" && scenario.forecast.heavy_rain > +el.value) scenario.forecast.heavy_rain = +el.value;
+    if (el.dataset.cond === "heavy_rain" && scenario.forecast.rain < +el.value) scenario.forecast.rain = +el.value;
+    update();
+  }));
+  const ts = document.getElementById("tradeSliders");
+  ts.innerHTML = Object.keys(scenario.performance).map(t => `
+    <div class="slider"><label for="t_${t}">${esc(t)}</label><output id="ot_${t}"></output>
+      <input type="range" id="t_${t}" data-trade="${esc(t)}" min="0.8" max="1.4" step="0.05"></div>`).join("");
+  ts.querySelectorAll("input").forEach(el => el.addEventListener("input", () => { scenario.performance[el.dataset.trade] = +el.value; update(); }));
+}
+function syncControls() {
+  for (const c of META.conditions) {
+    document.getElementById("w_" + c).value = scenario.forecast[c];
+    document.getElementById("o_" + c).textContent = `${scenario.forecast[c]} of 10`;
+  }
+  for (const t in scenario.performance) {
+    const v = scenario.performance[t];
+    document.getElementById("t_" + t).value = v;
+    document.getElementById("ot_" + t).textContent = Math.abs(v - 1) < 0.001 ? "as planned" : (v > 1 ? `${Math.round((v - 1) * 100)}% slower` : `${Math.round((1 - v) * 100)}% faster`);
+  }
+  document.getElementById("inspWait").value = scenario.inspection_wait;
+  document.getElementById("inspOut").textContent = `${scenario.inspection_wait} day${scenario.inspection_wait === 1 ? "" : "s"}`;
+}
+document.getElementById("inspWait").addEventListener("input", e => { scenario.inspection_wait = +e.target.value; update(); });
+document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
+  scenario.forecast = Object.assign({}, b.dataset.preset === "default" ? P().default_forecast : PRESETS[b.dataset.preset]);
+  update();
+}));
+document.getElementById("resetScenario").addEventListener("click", () => { scenario = newScenario(); buildControls(); update(); });
+document.getElementById("hideDone").addEventListener("change", () => drawGantt(last));
+
+// ---------------------------------------------------------------- main update
+function update() {
+  syncControls();
+  const fc = Engine.forecastProject(P(), M, scenario);
+  const runs = Engine.simulateRange(fc);
+  fc.runs = runs;
+  fc.p10 = Engine.percentile(runs, 10); fc.p50 = Engine.percentile(runs, 50); fc.p90 = Engine.percentile(runs, 90);
+  last = fc;
+  drawKpis(fc); drawGantt(fc); drawRange(fc); drawRisk(fc); drawRiskTable(fc); drawDelivTable(fc);
+}
+
+function drawKpis(fc) {
+  const delta = fc.finish - fc.planned_finish;
+  const deltaTxt = delta === 0 ? `<span class="delta-good">On plan</span>` :
+    delta > 0 ? `<span class="delta-bad">▲ ${delta} working days late</span>` : `<span class="delta-good">▼ ${-delta} working days ahead</span>`;
+  const high = fc.rows.filter(r => r.risk === "high").length, watch = fc.rows.filter(r => r.risk === "watch").length;
+  const late = fc.deliveries.filter(d => d.group === "late").length, dwatch = fc.deliveries.filter(d => d.group === "watch").length;
+  const buffer = P().activities.find(a => a.type === "buffer");
+  let third;
+  if (buffer) {
+    const used = buffer.duration - Math.min(buffer.duration, Math.max(0, fc.planned_finish - fc.finish));
+    const remaining = buffer.duration - used;
+    third = `<div class="label">Contingency left</div><div class="value">${Math.max(0, remaining)} of ${buffer.duration} days</div>
+      <div class="note">${remaining <= 0 ? '<span class="delta-bad">Contingency used up</span>' : remaining < buffer.duration * 0.3 ? "Running low" : "Reserve time before handover"}</div>`;
+  } else {
+    third = `<div class="label">Critical activities left</div><div class="value">${fc.critical.length}</div><div class="note">No delay on these is absorbed</div>`;
+  }
+  const m = Object.entries(fc.milestones).filter(([id]) => true);
+  const nextMs = m.map(([id, v]) => ({ id, ...v })).filter(v => v.forecast >= P().status_day).sort((a, b) => a.planned - b.planned)[0];
+  document.getElementById("kpis").innerHTML = `
+    <div class="card kpi"><div class="label">Forecast completion</div><div class="value">${fmtShort(finishDate(fc.finish))}</div>
+      <div class="note">${deltaTxt} · plan ${fmtShort(finishDate(fc.planned_finish))}</div></div>
+    <div class="card kpi"><div class="label">Likely range (P10–P90)</div><div class="value" style="font-size:19px">${fmtShort(finishDate(fc.p10)).replace(/, \d{4}/, "")} – ${fmtShort(finishDate(fc.p90))}</div>
+      <div class="note">8 in 10 simulated runs finish in this window</div></div>
+    <div class="card kpi">${third}</div>
+    <div class="card kpi"><div class="label">Weather warnings</div><div class="value">${high} <span style="font-size:14px;color:var(--critical-ink)">High</span> · ${watch} <span style="font-size:14px;color:var(--warning-ink)">Watch</span></div>
+      <div class="note">${nextMs ? `${esc(nextMs.name)}: ${fmtShort(finishDate(nextMs.forecast))} (plan ${fmtShort(finishDate(nextMs.planned))})` : "All milestones reached"}</div></div>
+    <div class="card kpi"><div class="label">Deliveries flagged</div><div class="value">${late} <span style="font-size:14px;color:var(--critical-ink)">Late</span> · ${dwatch} <span style="font-size:14px;color:var(--warning-ink)">Watch</span></div>
+      <div class="note">${fc.deliveries.filter(d => d.group !== "delivered").length} pending of ${fc.deliveries.length}</div></div>`;
+  document.getElementById("delivSummary").textContent = Object.keys(scenario.delivery_override).length
+    ? `${Object.keys(scenario.delivery_override).length} delivery date(s) changed by you.` : "All deliveries use the model's prediction.";
+}
+
+// ---------------------------------------------------------------- tooltip
+const tip = document.getElementById("tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.opacity = 1; moveTip(e); }
+function moveTip(e) {
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip() { tip.style.opacity = 0; }
+function bindTips(svg, map) {
+  svg.querySelectorAll("[data-tip]").forEach(el => {
+    el.addEventListener("mouseenter", e => showTip(e, map[el.dataset.tip]));
+    el.addEventListener("mousemove", moveTip);
+    el.addEventListener("mouseleave", hideTip);
+  });
+}
+
+// ---------------------------------------------------------------- Gantt
+function drawGantt(fc) {
+  const svg = document.getElementById("gantt");
+  const hide = document.getElementById("hideDone").checked;
+  const rows = fc.rows.filter(r => !(hide && r.status === "done"));
+  const labelW = 230, rowH = 17, top = 34, W = Math.max(860, svg.parentElement.clientWidth);
+  const maxDay = Math.max(fc.finish, fc.planned_finish, fc.p90 || 0) + 5;
+  const minDay = hide ? Math.max(0, P().status_day - 10) : 0;
+  const x = d => labelW + (d - minDay) / (maxDay - minDay) * (W - labelW - 12);
+  const H = top + rows.length * rowH + 8;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+  let s = "";
+  // month grid
+  const start = startDate();
+  let prevMonth = -1;
+  for (let d = minDay; d <= maxDay; d++) {
+    const dt = Engine.wdToDate(start, d), m = dt.getUTCMonth();
+    if (m !== prevMonth) {
+      prevMonth = m;
+      s += `<line x1="${x(d)}" x2="${x(d)}" y1="${top - 6}" y2="${H}" stroke="var(--line)"/>`;
+      const label = dt.toLocaleDateString("en-CA", { month: "short", timeZone: "UTC" }) + (m === 0 || d === minDay ? " '" + String(dt.getUTCFullYear()).slice(2) : "");
+      if (x(d) < W - 30) s += `<text x="${x(d) + 3}" y="${top - 12}" font-size="11" fill="var(--ink-2)">${label}</text>`;
+    }
+  }
+  // today
+  const tx = x(P().status_day);
+  s += `<line x1="${tx}" x2="${tx}" y1="${top - 22}" y2="${H}" stroke="#191919" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <text x="${tx + 4}" y="${top - 24}" font-size="11" font-weight="600" fill="#191919">Status date</text>`;
+  const tips = {};
+  rows.forEach((r, k) => {
+    const y = top + k * rowH;
+    if (k % 2 === 0) s += `<rect x="0" y="${y}" width="${W}" height="${rowH}" fill="#fafbfc"/>`;
+    const name = r.name.length > 34 ? r.name.slice(0, 33) + "…" : r.name;
+    s += `<text x="8" y="${y + 12}" font-size="11.5" fill="${r.status === "done" ? "var(--ink-3)" : "var(--ink)"}" font-weight="${r.critical ? 600 : 400}">${esc(name)}</text>`;
+    const tipHtml = `<b>${esc(r.name)}</b><br>Plan: ${fmtShort(dayDate(r.planned_start))} → ${fmtShort(finishDate(r.planned_finish))}<br>` +
+      (r.status === "done" ? "Finished" : `Forecast: ${fmtShort(dayDate(r.forecast_start))} → ${fmtShort(finishDate(r.forecast_finish))}`) +
+      (r.slip_probability !== null && r.status !== "done" ? `<br>Weather: ${r.weather_days.toFixed(1)} days lost expected · ${pct(r.slip_probability)} chance of 3+` : "") +
+      (r.reasons.length ? `<br><span style="opacity:.8">${esc(r.reasons.join(" · "))}</span>` : "") +
+      (r.waiting_for_delivery.length ? `<br>Delivery: ${esc(r.waiting_for_delivery.join(", "))}` : "") +
+      (r.critical ? "<br><b>On the critical path</b>" : "");
+    tips[r.id] = tipHtml;
+    if (r.type === "milestone") {
+      const cx = x(r.forecast_finish), px = x(r.planned_finish), cy = y + rowH / 2;
+      s += `<path d="M${px} ${cy - 4} l4 4 l-4 4 l-4 -4z" fill="var(--planned)"/>`;
+      s += `<path d="M${cx} ${cy - 6} l6 6 l-6 6 l-6 -6z" fill="${r.status === "done" ? "var(--done)" : "#191919"}" data-tip="${r.id}"/>`;
+      return;
+    }
+    // plan
+    s += `<rect x="${x(r.planned_start)}" y="${y + 2}" width="${Math.max(2, x(r.planned_finish) - x(r.planned_start))}" height="4" rx="2" fill="var(--planned)"/>`;
+    const color = r.type === "buffer" ? "url(#hatch)" : r.status === "done" ? "var(--done)" : RISK_COLOR[r.risk] || "var(--low)";
+    const bw = Math.max(3, x(r.forecast_finish) - x(r.forecast_start));
+    const stroke = r.critical && r.status !== "done" ? `stroke="#191919" stroke-width="1.5"` : "";
+    if (r.type === "buffer" && r.forecast_finish === r.forecast_start) {
+      s += `<text x="${x(r.forecast_start) + 4}" y="${y + 13}" font-size="10.5" fill="var(--ink-2)">reserve used by the forecast</text>`;
+    }
+    s += `<rect x="${x(r.forecast_start)}" y="${y + 7}" width="${bw}" height="8" rx="3" fill="${color}" ${stroke} data-tip="${r.id}"/>`;
+    s += `<rect x="${x(r.forecast_start) - 2}" y="${y}" width="${bw + 4}" height="${rowH}" fill="transparent" data-tip="${r.id}"/>`;
+  });
+  svg.innerHTML = `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#eef0f3"/><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="2"/></pattern></defs>` + s;
+  bindTips(svg, tips);
+}
+
+// ---------------------------------------------------------------- completion range
+function drawRange(fc) {
+  const svg = document.getElementById("rangeChart");
+  const W = Math.max(380, svg.parentElement.clientWidth - 32), H = 220, L = 34, R = 10, T = 26, B = 34;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+  // bins by working week
+  const toWeek = f => Math.floor((f - 1) / 5);
+  const weeks = fc.runs.map(toWeek);
+  const lo = Math.min(...weeks, toWeek(fc.planned_finish)) - 1, hi = Math.max(...weeks, toWeek(fc.planned_finish)) + 1;
+  const counts = {};
+  for (const w of weeks) counts[w] = (counts[w] || 0) + 1;
+  const maxC = Math.max(...Object.values(counts));
+  const n = hi - lo + 1, bw = (W - L - R) / n;
+  const x = w => L + (w - lo) * bw, y = c => T + (H - T - B) * (1 - c / maxC);
+  let s = "";
+  for (let g = 0; g <= 4; g++) {
+    const c = maxC * g / 4, yy = y(c);
+    s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/>`;
+    s += `<text x="${L - 6}" y="${yy + 4}" font-size="10.5" fill="var(--ink-2)" text-anchor="end">${Math.round(c / fc.runs.length * 100)}%</text>`;
+  }
+  const tips = {};
+  for (let w = lo; w <= hi; w++) {
+    const c = counts[w] || 0;
+    if (c) {
+      const wkStart = dayDate(w * 5), wkEnd = dayDate(w * 5 + 4);
+      tips["w" + w] = `<b>Week of ${fmtShort(wkStart)}</b><br>${c} of ${fc.runs.length} runs finish this week (${Math.round(c / fc.runs.length * 100)}%)`;
+      s += `<rect x="${x(w) + 1}" y="${y(c)}" width="${Math.max(1, bw - 2)}" height="${H - B - y(c)}" rx="3" fill="var(--accent)" data-tip="w${w}"/>`;
+    }
+    if ((w - lo) % Math.max(1, Math.ceil(n / 6)) === 0) {
+      s += `<text x="${x(w) + bw / 2}" y="${H - B + 15}" font-size="10.5" fill="var(--ink-2)" text-anchor="middle">${dayDate(w * 5).toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" })}</text>`;
+    }
+  }
+  const mark = (f, label, dash, color, row) => {
+    const xx = x(toWeek(f)) + bw / 2;
+    s += `<line x1="${xx}" x2="${xx}" y1="${T - 4}" y2="${H - B}" stroke="${color}" stroke-width="1.5" ${dash ? 'stroke-dasharray="4 3"' : ""}/>`;
+    s += `<text x="${xx + 3}" y="${T - 8 + row * 0}" font-size="10.5" font-weight="600" fill="${color}" ${xx > W - 80 ? 'text-anchor="end"' : ""}>${label}</text>`;
+  };
+  mark(fc.planned_finish, "Plan", true, "var(--ink-2)", 0);
+  const xp = x(toWeek(fc.p50)) + bw / 2;
+  s += `<line x1="${xp}" x2="${xp}" y1="${T}" y2="${H - B}" stroke="#191919" stroke-width="1.5"/>`;
+  s += `<text x="${xp + 3}" y="${T + 10}" font-size="10.5" font-weight="600" fill="#191919">P50</text>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line-2)"/>`;
+  svg.innerHTML = s;
+  bindTips(svg, tips);
+  const onTime = fc.runs.filter(f => f <= fc.planned_finish).length / fc.runs.length;
+  document.getElementById("rangeHint").innerHTML = `500 simulated runs using each model's typical error. <b>${Math.round(onTime * 100)}%</b> of runs finish on or before the planned date.`;
+}
+
+// ---------------------------------------------------------------- risk chart
+function drawRisk(fc) {
+  const svg = document.getElementById("riskChart");
+  const rows = fc.rows.filter(r => r.status !== "done" && r.slip_probability !== null && r.exposure !== "indoor")
+    .sort((a, b) => a.forecast_start - b.forecast_start).slice(0, 9);
+  const W = Math.max(380, svg.parentElement.clientWidth - 32), L = 170, R = 44, T = 18, rowH = 20, H = T + rows.length * rowH + 22;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+  const x = p => L + p * (W - L - R);
+  let s = "";
+  for (const [p, lab] of [[0, "0%"], [0.25, "25%"], [0.5, "50%"], [1, "100%"]]) {
+    s += `<line x1="${x(p)}" x2="${x(p)}" y1="${T - 4}" y2="${H - 20}" stroke="${p === 0 ? "var(--line-2)" : "var(--line)"}" ${p === 0.25 || p === 0.5 ? 'stroke-dasharray="3 3"' : ""}/>`;
+    s += `<text x="${x(p)}" y="${H - 6}" font-size="10.5" fill="var(--ink-2)" text-anchor="middle">${lab}</text>`;
+  }
+  const tips = {};
+  rows.forEach((r, k) => {
+    const y = T + k * rowH;
+    const name = r.name.length > 25 ? r.name.slice(0, 24) + "…" : r.name;
+    s += `<text x="${L - 8}" y="${y + 13}" font-size="11.5" text-anchor="end" fill="var(--ink)">${esc(name)}</text>`;
+    const c = RISK_COLOR[r.risk];
+    s += `<rect x="${x(0)}" y="${y + 4}" width="${Math.max(3, x(r.slip_probability) - x(0))}" height="11" rx="3" fill="${c}" data-tip="${r.id}"/>`;
+    s += `<text x="${x(r.slip_probability) + 5}" y="${y + 13}" font-size="11" fill="var(--ink-2)">${pct(r.slip_probability)}</text>`;
+    tips[r.id] = `<b>${esc(r.name)}</b><br>Starts ${fmtShort(dayDate(r.forecast_start))} · ${RISK_LABEL[r.risk]}<br>${pct(r.slip_probability)} chance of losing 3+ days; ${r.weather_days.toFixed(1)} days expected` +
+      `<br>${Math.round(r.forecast_share * 100)}% of its days inside the 2-week forecast` + (r.reasons.length ? `<br><span style="opacity:.8">${esc(r.reasons.join(" · "))}</span>` : "");
+  });
+  if (!rows.length) s += `<text x="${W / 2}" y="${T + 20}" text-anchor="middle" fill="var(--ink-2)">No exposed work left</text>`;
+  svg.innerHTML = s;
+  bindTips(svg, tips);
+}
+
+// ---------------------------------------------------------------- tables
+function drawRiskTable(fc) {
+  const rows = fc.rows.filter(r => r.risk === "high" || r.risk === "watch").sort((a, b) => a.forecast_start - b.forecast_start);
+  const t = document.getElementById("riskTable");
+  if (!rows.length) { t.innerHTML = `<tr><td class="muted">No activity is at High or Watch risk in this scenario.</td></tr>`; return; }
+  t.innerHTML = `<tr><th>Activity</th><th>Forecast start</th><th>Weather days</th><th>Chance of 3+ days</th><th>Risk</th><th>Why</th><th>Protection</th></tr>` +
+    rows.map(r => `<tr><td>${esc(r.name)}${r.critical ? ' <span class="badge">critical</span>' : ""}</td>
+      <td class="num">${fmtShort(dayDate(r.forecast_start))}</td><td class="num">${r.weather_days.toFixed(1)}</td>
+      <td class="num"><span class="probbar"><i style="width:${r.slip_probability * 100}%;background:${RISK_COLOR[r.risk]}"></i></span>${pct(r.slip_probability)}</td>
+      <td><span class="pill ${r.risk}">${RISK_LABEL[r.risk]}</span></td><td class="reasons">${esc(r.reasons.join(" · "))}</td>
+      <td>${r.exposure === "indoor" ? "–" : `<label><input type="checkbox" data-prot="${r.id}" ${r.protection ? "checked" : ""}> ${P().activities.find(a => a.id === r.id).protection ? "planned" : "add"}</label>`}</td></tr>`).join("");
+  t.querySelectorAll("[data-prot]").forEach(el => el.addEventListener("change", () => { scenario.protection[el.dataset.prot] = el.checked ? 1 : 0; update(); }));
+}
+
+function drawDelivTable(fc) {
+  const t = document.getElementById("delivTable");
+  const proj = P();
+  const order = { late: 0, watch: 1, "on time": 2, delivered: 3 };
+  const rows = fc.deliveries.slice().sort((a, b) => order[a.group] - order[b.group] || a.promised_day - b.promised_day);
+  if (!rows.length) { t.innerHTML = `<tr><td class="muted">This project has no deliveries. Upload a deliveries CSV to add them.</td></tr>`; return; }
+  const actName = id => (proj.activities.find(a => a.id === id) || {}).name || id;
+  t.innerHTML = `<tr><th>Material</th><th>Needed for</th><th>Promised</th><th>Chance late</th><th>Status</th><th>Why</th><th>Your input</th></tr>` +
+    rows.map(d => {
+      const src = proj.deliveries.find(x => x.id === d.id);
+      const ov = scenario.delivery_override[d.id] || {};
+      const sel = "extra_days" in ov ? String(ov.extra_days) : "model";
+      const cls = d.group === "on time" ? "ontime" : d.group;
+      const arrival = d.group === "late" || "extra_days" in ov ? `<br><span class="muted">expected ${fmtShort(dayDate(d.arrival_day))}</span>` : "";
+      return `<tr><td>${esc(d.material)}${src.supplier ? `<br><span class="muted">${esc(src.supplier)}</span>` : ""}</td>
+        <td>${esc(actName(d.activity))}</td><td class="num">${fmtShort(dayDate(d.promised_day))}${arrival}</td>
+        <td class="num">${d.probability === null ? "–" : `<span class="probbar"><i style="width:${d.probability * 100}%;background:${d.probability >= 0.5 ? "var(--critical)" : d.probability >= 0.25 ? "var(--warning)" : "var(--good)"}"></i></span>${pct(d.probability)}`}</td>
+        <td><span class="pill ${cls}">${RISK_LABEL[d.group] || d.group}</span></td><td class="reasons">${esc(d.reasons.join(" · "))}</td>
+        <td>${d.group === "delivered" && !("extra_days" in ov) ? "–" : `<select class="mini" data-dov="${d.id}">
+          <option value="model" ${sel === "model" ? "selected" : ""}>Model prediction</option>
+          <option value="0" ${sel === "0" ? "selected" : ""}>Confirmed on time</option>
+          ${[3, 5, 10, 15, 20, 30].map(v => `<option value="${v}" ${sel === String(v) ? "selected" : ""}>${v} days late</option>`).join("")}
+        </select>`}</td></tr>`;
+    }).join("");
+  t.querySelectorAll("[data-dov]").forEach(el => el.addEventListener("change", () => {
+    if (el.value === "model") delete scenario.delivery_override[el.dataset.dov];
+    else scenario.delivery_override[el.dataset.dov] = { extra_days: +el.value };
+    update();
+  }));
+}
+
+// ---------------------------------------------------------------- model info
+function drawModelInfo() {
+  const w = D.metrics.weather, d = D.metrics.delivery, c = D.metrics.completion;
+  const r = w.regression, cl = w.classification, dc = d.classification;
+  const flat = r.flat_allowance.mae_days;
+  const name = { linear_regression: "Linear regression", gradient_boosting: "Gradient boosting", logistic_regression: "Logistic regression", random_forest: "Random forest" };
+  document.getElementById("modelInfo").innerHTML = `
+    <div class="grid2" style="margin-top:0">
+      <div><b>Model 1 · Weather delay</b><p class="hint">Inputs: activity type, exposure, protection, length and the expected days of rain, heavy rain, heat, freezing, wind and snow while it runs.
+        Days lost: <b>${name[M.weather_reg_name]}</b>. Slip warning and reasons: <b>${name[M.weather_clf_name]}</b>.</p>
+        <table class="metrics"><tr><th>Weather-lost days</th><th>Error (days)</th><th>vs. allowance</th></tr>
+        ${[["Flat allowance (today)", r.flat_allowance], ["Linear regression", r.linear_regression], ["Gradient boosting", r.gradient_boosting]].map(([n, v]) => `<tr><td>${n}</td><td class="num">${v.mae_days.toFixed(2)}</td><td class="num">${(v.mae_days / flat).toFixed(2)}</td></tr>`).join("")}
+        <tr><td>Best model, with forecast errors</td><td class="num">${w.forecast_error_test[w.chosen.regression].mae_days.toFixed(2)}</td><td class="num">${(w.forecast_error_test[w.chosen.regression].mae_days / flat).toFixed(2)}</td></tr></table>
+        <table class="metrics" style="margin-top:10px"><tr><th>Slip warning (3+ days)</th><th>Recall</th><th>Precision</th></tr>
+        ${[["Rule: outdoor + rain", cl.simple_rule], ["Logistic regression", cl.logistic_regression], ["Random forest", cl.random_forest]].map(([n, v]) => `<tr><td>${n}</td><td class="num">${pct(v.recall)}</td><td class="num">${pct(v.precision)}</td></tr>`).join("")}</table></div>
+      <div><b>Model 2 · Late deliveries</b><p class="hint">Inputs: supplier's earlier on-time rate, share of the usual lead time given, custom item, order size, season and material. Model: <b>${name[M.delivery_name]}</b>.</p>
+        <table class="metrics"><tr><th>Late delivery (5+ days)</th><th>Recall</th><th>Precision</th></tr>
+        ${[["Promised date (today)", dc.promised_date], ["Rule: supplier record < 70%", dc.supplier_rule], ["Logistic regression", dc.logistic_regression], ["Random forest", dc.random_forest], ["Logistic, Late or Watch", dc.logistic_late_or_watch]].map(([n, v]) => `<tr><td>${n}</td><td class="num">${pct(v.recall)}</td><td class="num">${v.flagged_share === 0 ? "–" : pct(v.precision)}</td></tr>`).join("")}</table>
+        <p class="hint" style="margin-top:10px"><b>Completion date</b> (40 test projects, forecast at the halfway point): average error ${c.tool_mae_days} working days, ${Math.round(c.tool_within_5_days * 100)}% within ±5 days. A static schedule: ${c.static_mae_days} days, ${Math.round(c.static_within_5_days * 100)}% within ±5.</p></div>
+    </div>
+    <p class="hint" style="margin-top:8px">Subcontractor performance and inspection waits are simulated inputs, not models. All data is synthetic; results on real projects would be lower.</p>`;
+}
+
+// ---------------------------------------------------------------- assistant (simulated)
+// The answers are written by the page from the current forecast. No AI service is
+// called; connecting a GPT model is planned for a future version (see the report).
+function deltaText(fc) {
+  const d = fc.finish - fc.planned_finish;
+  return d === 0 ? "on plan" : d > 0 ? `${d} working days late` : `${-d} working days ahead of plan`;
+}
+function topRisk(fc) {
+  return fc.rows.filter(r => r.risk === "high" || r.risk === "watch")
+    .sort((a, b) => (b.critical - a.critical) || (b.slip_probability - a.slip_probability))[0];
+}
+function topDelivery(fc) {
+  return fc.deliveries.filter(x => x.probability !== null).sort((a, b) => b.probability - a.probability)[0];
+}
+function supplierOf(d) { return (P().deliveries.find(x => x.id === d.id) || {}).supplier || "the supplier"; }
+function answerExplain(fc) {
+  const r = topRisk(fc), d = topDelivery(fc);
+  const out = [`The forecast completion is ${fmtShort(finishDate(fc.finish))}, ${deltaText(fc)} (likely range ${fmtShort(finishDate(fc.p10))} to ${fmtShort(finishDate(fc.p90))}).`];
+  if (r) {
+    out.push("", `The biggest weather risk is ${r.name}, starting ${fmtShort(dayDate(r.forecast_start))}. The model gives it a ${pct(r.slip_probability)} chance of losing more than 3 working days, about ${r.weather_days.toFixed(1)} days expected. Main reasons: ${r.reasons.join(", ")}.`);
+    out.push("", "Responses to test in the dashboard:");
+    out.push(r.protection ? "- Protection is already planned; check whether the start can move to drier days." : `- Tick protection for ${r.name} in the "Activities at risk" table and compare the completion date.`);
+    out.push(r.critical ? "- It is on the critical path, so any day it loses moves the completion date. Look for work that can be brought forward." : "- It is not on the critical path, so it has some float before it affects the completion date.");
+  } else out.push("", "No activity is at High or Watch weather risk in this scenario.");
+  if (d && d.group !== "on time") out.push("", `Also watch the ${d.material} delivery: ${pct(d.probability)} chance of arriving 5+ working days late (${d.reasons.join(", ")}).`);
+  return out.join("\n");
+}
+function answerReport(fc) {
+  const risks = fc.rows.filter(r => r.risk === "high" || r.risk === "watch");
+  const dels = fc.deliveries.filter(d => d.group === "late" || d.group === "watch");
+  const out = [`Schedule risks - week ending ${fmtShort(dayDate(P().status_day - 1))}`, "",
+    `Summary: the forecast completion is ${fmtShort(finishDate(fc.finish))}, ${deltaText(fc)}. Eight in ten simulated runs finish between ${fmtShort(finishDate(fc.p10))} and ${fmtShort(finishDate(fc.p90))}.`, "", "Weather risks:"];
+  out.push(...(risks.length ? risks.slice(0, 5).map(r => `- ${r.name} (${r.risk === "high" ? "High" : "Watch"}, ${pct(r.slip_probability)}): ${r.reasons.join(", ")}`) : ["- None at High or Watch."]));
+  out.push("", "Delivery risks:");
+  out.push(...(dels.length ? dels.map(d => `- ${d.material} (${d.group === "late" ? "Late" : "Watch"}, ${pct(d.probability)}): ${d.reasons.join(", ")}`) : ["- None flagged."]));
+  out.push("", "Recommended actions:");
+  const r = topRisk(fc), d = topDelivery(fc);
+  if (r) out.push(`- Plan protection or a start on drier days for ${r.name}.`);
+  if (d && d.group !== "on time") out.push(`- Ask ${supplierOf(d)} for a firm delivery date for the ${d.material.toLowerCase()}.`);
+  out.push("- Review the forecast again after next week's weather update.");
+  return out.join("\n");
+}
+function answerSupplier(fc) {
+  const d = topDelivery(fc);
+  if (!d) return "This project has no pending deliveries.";
+  const act = (P().activities.find(a => a.id === d.activity) || {}).name || "the related work";
+  return [`To: ${supplierOf(d)}`, `Subject: Confirming the delivery date for ${d.material}`, "", "Hello [name],", "",
+    `We are reviewing the schedule for ${P().name}. Your delivery of "${d.material}" is promised for ${fmtShort(dayDate(d.promised_day))}, and our crews need it to start "${act}" shortly after.`,
+    "Could you confirm a firm delivery date, or let us know now if it may change? An early answer lets us re-plan the crews and protect the completion date.", "",
+    "Thank you,", "[Project manager]", "VFGM Construction Group"].join("\n");
+}
+function answerQuestion(q, fc) {
+  const t = q.toLowerCase();
+  const d = fc.deliveries.find(x => t.includes(x.material.toLowerCase().split(" ")[0]) && x.group !== "delivered");
+  if (d) return `The ${d.material} delivery is promised for ${fmtShort(dayDate(d.promised_day))}. The model gives it a ${pct(d.probability)} chance of arriving 5+ working days late${d.reasons.length ? ": " + d.reasons.join(", ") : ""}.\n\nTo test a delay, choose a value in its "Your input" box in the deliveries table; the completion date updates right away.`;
+  if (/deliver|supplier|material|late/.test(t)) return answerSupplier(fc);
+  if (/rain|weather|wind|snow|freez|cold|heat/.test(t)) return answerExplain(fc);
+  if (/report|status|summary|week/.test(t)) return answerReport(fc);
+  return `Forecast completion: ${fmtShort(finishDate(fc.finish))} (${deltaText(fc)}), likely range ${fmtShort(finishDate(fc.p10))} to ${fmtShort(finishDate(fc.p90))}.\n\nThis demo answers questions about weather risks, deliveries and the weekly report. Try one of the buttons above, or change the sliders and ask again.`;
+}
+function askAI(task) {
+  const out = document.getElementById("aiOut"), st = document.getElementById("aiStatus");
+  if (task === "ask") {
+    const q = document.getElementById("askBox").value.trim();
+    if (!q) return;
+    out.textContent = answerQuestion(q, last);
+  } else out.textContent = { explain: answerExplain, report: answerReport, supplier: answerSupplier }[task](last);
+  st.textContent = "Simulated answer, written from the current forecast.";
+}
+document.querySelectorAll("[data-task]").forEach(b => b.addEventListener("click", () => askAI(b.dataset.task)));
+document.getElementById("askBtn").addEventListener("click", () => askAI("ask"));
+
+// ---------------------------------------------------------------- export
+document.getElementById("exportCsv").addEventListener("click", () => {
+  const fc = last, q = v => `"${String(v === null || v === undefined ? "" : v).replace(/"/g, '""')}"`;
+  const lines = [["record", "id", "name", "status", "planned_start", "planned_finish", "forecast_start", "forecast_finish", "weather_days", "probability", "risk_or_group", "critical", "reasons"].join(",")];
+  for (const r of fc.rows) lines.push(["activity", r.id, r.name, r.status, Engine.isoDate(dayDate(r.planned_start)), Engine.isoDate(finishDate(r.planned_finish)),
+    Engine.isoDate(dayDate(r.forecast_start)), Engine.isoDate(finishDate(r.forecast_finish)), r.weather_days, r.slip_probability === null ? "" : r.slip_probability.toFixed(3),
+    r.risk, r.critical ? "yes" : "", r.reasons.join("; ")].map(q).join(","));
+  for (const d of fc.deliveries) lines.push(["delivery", d.id, d.material, d.group, Engine.isoDate(dayDate(d.promised_day)), "", "", Engine.isoDate(dayDate(d.arrival_day)), "",
+    d.probability === null ? "" : d.probability.toFixed(3), d.group, "", d.reasons.join("; ")].map(q).join(","));
+  download(`${P().name.replace(/\W+/g, "_")}_forecast_${P().status_date}.csv`, lines.join("\n"));
+});
+function download(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ---------------------------------------------------------------- projects & upload
+function fillProjects() {
+  const sel = document.getElementById("projectSelect");
+  sel.innerHTML = projects.map((p, k) => `<option value="${k}">${esc(p.name)}${p.uploaded ? " (uploaded)" : ""}</option>`).join("");
+  sel.value = current;
+}
+document.getElementById("projectSelect").addEventListener("change", e => selectProject(+e.target.value));
+function selectProject(k) {
+  current = k; fillProjects();
+  const p = P();
+  document.getElementById("projName").textContent = p.name;
+  document.getElementById("projDesc").textContent = p.description || "";
+  const week = Math.ceil(p.status_day / 5);
+  document.getElementById("statusBadge").textContent = `Status: end of week ${week} · ${fmtDate(dayDate(p.status_day - 1))}`;
+  scenario = newScenario(); buildControls(); update();
+  document.getElementById("aiOut").innerHTML = '<span class="muted">The answer appears here.</span>';
+}
+const dlg = document.getElementById("uploadDlg");
+document.getElementById("addProject").addEventListener("click", () => {
+  document.getElementById("upErr").textContent = ""; document.getElementById("upWarn").textContent = "";
+  dlg.showModal();
+});
+document.querySelectorAll("[data-dl]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); download(a.dataset.dl + ".csv", D.samples[a.dataset.dl]); }));
+let sampleText = null;
+document.getElementById("loadSample").addEventListener("click", e => {
+  e.preventDefault();
+  document.getElementById("upName").value = "Harbourview Offices";
+  document.getElementById("upDesc").value = "3-storey office building, steel frame (sample upload)";
+  document.getElementById("upStart").value = "2027-11-01";
+  document.getElementById("upStatus").value = "2028-02-11";
+  sampleText = { schedule: D.samples.sample_harbourview_schedule, deliveries: D.samples.sample_harbourview_deliveries };
+  document.getElementById("upWarn").textContent = "Sample files loaded: sample_harbourview_schedule.csv and sample_harbourview_deliveries.csv.";
+});
+const readFile = input => new Promise(res => { const f = input.files[0]; if (!f) return res(""); const r = new FileReader(); r.onload = () => res(r.result); r.readAsText(f); });
+document.getElementById("upGo").addEventListener("click", async e => {
+  e.preventDefault();
+  const err = document.getElementById("upErr");
+  err.textContent = "";
+  try {
+    const name = document.getElementById("upName").value.trim(), start = document.getElementById("upStart").value, status = document.getElementById("upStatus").value;
+    let sched = await readFile(document.getElementById("upSchedule")), deliv = await readFile(document.getElementById("upDeliveries"));
+    if (!sched && sampleText) { sched = sampleText.schedule; deliv = deliv || sampleText.deliveries; }
+    if (!name || !start || !status) throw new Error("Please fill in the project name, start date and status date.");
+    if (!sched) throw new Error("Please choose a schedule CSV file (or load the sample).");
+    if (status < start) throw new Error("The status date is before the start date.");
+    const { project, warnings } = Engine.projectFromCSV({ name, description: document.getElementById("upDesc").value.trim(), start_date: start, status_date: status }, sched, deliv);
+    Engine.forecastProject(project, M);            // fails here if something is inconsistent
+    projects.push(project);
+    try { localStorage.setItem(STORE, JSON.stringify(projects.filter(p => p.uploaded))); } catch (x) {}
+    sampleText = null;
+    dlg.close();
+    selectProject(projects.length - 1);
+    if (warnings.length) setTimeout(() => alertBox(warnings), 50);
+  } catch (x) { err.textContent = x.message; }
+});
+function alertBox(warnings) {
+  const n = document.createElement("div");
+  n.className = "card"; n.style.cssText = "position:fixed;right:20px;bottom:20px;max-width:420px;z-index:40;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.15)";
+  n.innerHTML = `<b>Project added.</b> Check these notes:<ul style="margin:6px 0 8px 18px;padding:0">${warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul><button class="btn">OK</button>`;
+  n.querySelector("button").onclick = () => n.remove();
+  document.body.appendChild(n);
+}
+
+// ---------------------------------------------------------------- start
+document.getElementById("aiStatus").textContent = "Simulated assistant (demo).";
+drawModelInfo();
+selectProject(0);
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(update, 150); });
+</script>
+</body>
+</html>

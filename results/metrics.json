@@ -1,0 +1,154 @@
+{
+  "weather": {
+    "train_activities": 7040,
+    "test_activities": 1760,
+    "slip_rate_train": 0.078,
+    "regression": {
+      "flat_allowance": {
+        "mae_days": 1.21,
+        "mae_exposed_days": 1.0,
+        "within_1_day": 0.619
+      },
+      "linear_regression": {
+        "mae_days": 0.52,
+        "mae_exposed_days": 0.71,
+        "within_1_day": 0.841
+      },
+      "gradient_boosting": {
+        "mae_days": 0.47,
+        "mae_exposed_days": 0.64,
+        "within_1_day": 0.877
+      }
+    },
+    "classification": {
+      "simple_rule": {
+        "precision": 0.138,
+        "recall": 0.766,
+        "f1": 0.234,
+        "flagged_share": 0.403,
+        "auc": null
+      },
+      "logistic_regression": {
+        "precision": 0.758,
+        "recall": 0.586,
+        "f1": 0.661,
+        "flagged_share": 0.056,
+        "auc": 0.975
+      },
+      "random_forest": {
+        "precision": 0.846,
+        "recall": 0.344,
+        "f1": 0.489,
+        "flagged_share": 0.03,
+        "auc": 0.956
+      }
+    },
+    "forecast_error_test": {
+      "flat_allowance": {
+        "mae_days": 1.21,
+        "mae_exposed_days": 1.0,
+        "within_1_day": 0.619
+      },
+      "linear_regression": {
+        "mae_days": 0.55,
+        "mae_exposed_days": 0.75,
+        "within_1_day": 0.832
+      },
+      "gradient_boosting": {
+        "mae_days": 0.51,
+        "mae_exposed_days": 0.69,
+        "within_1_day": 0.866
+      },
+      "simple_rule": {
+        "precision": 0.135,
+        "recall": 0.742,
+        "f1": 0.228,
+        "flagged_share": 0.401,
+        "auc": null
+      },
+      "logistic_regression": {
+        "precision": 0.664,
+        "recall": 0.555,
+        "f1": 0.604,
+        "flagged_share": 0.061,
+        "auc": 0.966
+      },
+      "random_forest": {
+        "precision": 0.793,
+        "recall": 0.359,
+        "f1": 0.495,
+        "flagged_share": 0.033,
+        "auc": 0.953
+      }
+    },
+    "chosen": {
+      "regression": "gradient_boosting",
+      "classification": "logistic_regression"
+    }
+  },
+  "delivery": {
+    "train_deliveries": 3040,
+    "test_deliveries": 760,
+    "late_rate_train": 0.282,
+    "classification": {
+      "promised_date": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "flagged_share": 0.0,
+        "auc": null
+      },
+      "supplier_rule": {
+        "precision": 0.52,
+        "recall": 0.702,
+        "f1": 0.598,
+        "flagged_share": 0.387,
+        "auc": null
+      },
+      "logistic_regression": {
+        "precision": 0.784,
+        "recall": 0.55,
+        "f1": 0.647,
+        "flagged_share": 0.201,
+        "auc": 0.878
+      },
+      "random_forest": {
+        "precision": 0.81,
+        "recall": 0.431,
+        "f1": 0.563,
+        "flagged_share": 0.153,
+        "auc": 0.869
+      },
+      "logistic_late_or_watch": {
+        "precision": 0.59,
+        "recall": 0.798,
+        "f1": 0.678,
+        "flagged_share": 0.388,
+        "auc": 0.878
+      }
+    },
+    "chosen": "logistic_regression",
+    "typical_delay_days": {
+      "cladding": 8,
+      "electrical": 8,
+      "elevator": 8,
+      "equipment": 10,
+      "interior": 8,
+      "mechanical": 9,
+      "membrane": 8,
+      "metalwork": 9,
+      "rebar": 8,
+      "windows": 8
+    }
+  },
+  "completion": {
+    "projects": 40,
+    "status": "halfway through each test project (planned duration / 2)",
+    "tool_mae_days": 6.8,
+    "tool_within_5_days": 0.575,
+    "tool_median_error_days": -3.5,
+    "static_mae_days": 13.6,
+    "static_within_5_days": 0.125,
+    "actual_inside_p10_p90": 0.725
+  }
+}

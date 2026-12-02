@@ -1,0 +1,87 @@
+{
+  "train_activities": 7040,
+  "test_activities": 1760,
+  "slip_rate_train": 0.078,
+  "regression": {
+    "flat_allowance": {
+      "mae_days": 1.21,
+      "mae_exposed_days": 1.0,
+      "within_1_day": 0.619
+    },
+    "linear_regression": {
+      "mae_days": 0.52,
+      "mae_exposed_days": 0.71,
+      "within_1_day": 0.841
+    },
+    "gradient_boosting": {
+      "mae_days": 0.47,
+      "mae_exposed_days": 0.64,
+      "within_1_day": 0.877
+    }
+  },
+  "classification": {
+    "simple_rule": {
+      "precision": 0.138,
+      "recall": 0.766,
+      "f1": 0.234,
+      "flagged_share": 0.403,
+      "auc": null
+    },
+    "logistic_regression": {
+      "precision": 0.758,
+      "recall": 0.586,
+      "f1": 0.661,
+      "flagged_share": 0.056,
+      "auc": 0.975
+    },
+    "random_forest": {
+      "precision": 0.846,
+      "recall": 0.344,
+      "f1": 0.489,
+      "flagged_share": 0.03,
+      "auc": 0.956
+    }
+  },
+  "forecast_error_test": {
+    "flat_allowance": {
+      "mae_days": 1.21,
+      "mae_exposed_days": 1.0,
+      "within_1_day": 0.619
+    },
+    "linear_regression": {
+      "mae_days": 0.55,
+      "mae_exposed_days": 0.75,
+      "within_1_day": 0.832
+    },
+    "gradient_boosting": {
+      "mae_days": 0.51,
+      "mae_exposed_days": 0.69,
+      "within_1_day": 0.866
+    },
+    "simple_rule": {
+      "precision": 0.135,
+      "recall": 0.742,
+      "f1": 0.228,
+      "flagged_share": 0.401,
+      "auc": null
+    },
+    "logistic_regression": {
+      "precision": 0.664,
+      "recall": 0.555,
+      "f1": 0.604,
+      "flagged_share": 0.061,
+      "auc": 0.966
+    },
+    "random_forest": {
+      "precision": 0.793,
+      "recall": 0.359,
+      "f1": 0.495,
+      "flagged_share": 0.033,
+      "auc": 0.953
+    }
+  },
+  "chosen": {
+    "regression": "gradient_boosting",
+    "classification": "logistic_regression"
+  }
+}

@@ -1,0 +1,2 @@
+id,material,activity_id,material_group,supplier,supplier_on_time_rate,supplier_deliveries,order_lead_ratio,custom,size,status
+D1,Rebar for footings,T03,rebar,Acme Steel,0.85,12,1.0,0,medium,pending

@@ -1,0 +1,55 @@
+{
+  "train_deliveries": 3040,
+  "test_deliveries": 760,
+  "late_rate_train": 0.282,
+  "classification": {
+    "promised_date": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "flagged_share": 0.0,
+      "auc": null
+    },
+    "supplier_rule": {
+      "precision": 0.52,
+      "recall": 0.702,
+      "f1": 0.598,
+      "flagged_share": 0.387,
+      "auc": null
+    },
+    "logistic_regression": {
+      "precision": 0.784,
+      "recall": 0.55,
+      "f1": 0.647,
+      "flagged_share": 0.201,
+      "auc": 0.878
+    },
+    "random_forest": {
+      "precision": 0.81,
+      "recall": 0.431,
+      "f1": 0.563,
+      "flagged_share": 0.153,
+      "auc": 0.869
+    },
+    "logistic_late_or_watch": {
+      "precision": 0.59,
+      "recall": 0.798,
+      "f1": 0.678,
+      "flagged_share": 0.388,
+      "auc": 0.878
+    }
+  },
+  "chosen": "logistic_regression",
+  "typical_delay_days": {
+    "cladding": 8,
+    "electrical": 8,
+    "elevator": 8,
+    "equipment": 10,
+    "interior": 8,
+    "mechanical": 9,
+    "membrane": 8,
+    "metalwork": 9,
+    "rebar": 8,
+    "windows": 8
+  }
+}
